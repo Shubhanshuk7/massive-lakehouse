@@ -1,9 +1,13 @@
 [project]
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 name = "massive-lakehouse"
 version = "0.1.0"
 description = "Massive US stock reference data into a Databricks lakehouse"
 requires-python = ">=3.10"
-dependencies = ["requests>=2.31"]
+dependencies = ["requests>=2.31", "python-dotenv>=1.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5"]
@@ -15,3 +19,6 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
