@@ -7,7 +7,7 @@ Databricks lakehouse, then build Spark Declarative Pipelines with SCD Type 1 and
 - [x] Phase 0: repo scaffold
 - [x] Phase 1: one API call
 - [x] Phase 2: pagination and retries
-- [ ] Phase 3: land raw JSON in a UC volume
+- [x] Phase 3: land raw JSON in a UC volume
 - [ ] Phase 4: bronze table
 - [ ] Phase 5: SCD Type 1
 - [ ] Phase 6: SCD Type 2
