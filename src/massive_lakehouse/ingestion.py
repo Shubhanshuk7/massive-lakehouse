@@ -3,21 +3,29 @@ from datetime import datetime, timezone
 
 
 class TickerIngestionJob:
-    """Lands one snapshot of stock tickers as raw JSON pages plus a manifest."""
+    """Lands one snapshot of stock tickers as raw JSON pages plus a manifest.
+
+    snapshot_date=None means "latest". Pass a date to fetch the list as of that day.
+    """
 
     ENDPOINT = "/v3/reference/tickers"
 
-    def __init__(self, paginator, sink, page_limit=1000, market="stocks"):
+    def __init__(self, paginator, sink, page_limit=1000, market="stocks", snapshot_date=None):
         self._paginator = paginator
         self._sink = sink
         self._page_limit = page_limit
         self._market = market
+        self._snapshot_date = snapshot_date
 
     def run(self):
         started = datetime.now(timezone.utc)
         run_id = started.strftime("%Y%m%dT%H%M%SZ")
-        prefix = f"tickers/snapshot_date={started:%Y-%m-%d}/run_id={run_id}"
+        partition_date = (self._snapshot_date or started.date()).isoformat()
+        prefix = f"tickers/snapshot_date={partition_date}/run_id={run_id}"
+
         params = {"market": self._market, "active": "true", "limit": self._page_limit}
+        if self._snapshot_date:
+            params["date"] = self._snapshot_date.isoformat()
 
         pages = records = 0
         for number, data in self._paginator.pages(self.ENDPOINT, params):
@@ -27,6 +35,7 @@ class TickerIngestionJob:
 
         manifest = {
             "run_id": run_id,
+            "snapshot_date": partition_date,
             "pages": pages,
             "records": records,
             "params": params,
